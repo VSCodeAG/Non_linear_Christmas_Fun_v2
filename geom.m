@@ -31,8 +31,8 @@ nelm = size(edof,1);
 ndof = max(dof(:));
 
 p = 0;
-p_max = 50000;
-p_inc = 2000;
+p_max = 30000;
+p_inc = 1000;
 nstep = round(p_max/p_inc);
 E = 1e6;
 nu = 0.499;

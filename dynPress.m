@@ -11,8 +11,8 @@ ex0 = ex;
 ey0 = ey;
 
 r_tol = 10^(-6);
-P_plot = zeros(nstep, 1);
-a_plot = zeros(nstep, 1);
+a_plot = zeros(nstep+1, 1);
+P_plot = zeros(nstep+1, 1);
 
 F = cell(nelm, 1);
 Fbar = cell(nelm,1);
@@ -53,7 +53,7 @@ for elnr = 1:nelm
     M(indx,indx) = M(indx,indx) + Me;
 end
 
-predictor = 2; %1 = Newmark, 2 = Central difference
+predictor = 2; %Constant  %2 = Newmark, 3 = Central difference
 
 for step = 1:nstep
     a_old = a;
@@ -61,7 +61,7 @@ for step = 1:nstep
     fp_old = fp;
 
     %new force level:
-    if step <= 20 %40 vid h = 0.5e-3, 20 vid h = 10e-3
+    if p < p_max
         p = p+p_inc;
     end
 
@@ -75,25 +75,31 @@ for step = 1:nstep
     acc_old = acc;
 
     if predictor == 1
+        delta_a_pred = h*vel_old + h^2/2*acc_old;
+        a = a_old + delta_a_pred;
+        vel = vel_old + h*acc_old;
+
+    elseif predictor == 2
 
         delta_a_pred = h*vel_old + ...
                    h^2*(0.5-beta)*acc_old;
 
         acc = zeros(ndof,1);
+        a = a_old + delta_a_pred;
 
-    elseif predictor == 2
+        vel = vel_old + h*((1-gamma)*acc_old + gamma*acc);
+
+    elseif predictor == 3
 
         delta_a_pred = zeros(ndof,1);
 
         acc = -vel_old/(beta*h) ...
           - (0.5-beta)/beta*acc_old;
+        a = a_old + delta_a_pred;
+
+        vel = vel_old + h*((1-gamma)*acc_old + gamma*acc);
 
     end
-
-a = a_old + delta_a_pred;
-
-vel = vel_old + h*((1-gamma)*acc_old ...
-                  + gamma*acc);
 
     for elnr = 1:nelm
         indx = edof(elnr, 2:end);
@@ -216,8 +222,9 @@ vel = vel_old + h*((1-gamma)*acc_old ...
     pressure_work = pressure_work + 1/2*(fp + fp_old)'*(a-a_old);
     pressure_work_history(step) = pressure_work;
 
-    %P_plot(step) = -fext(96);
-    %a_plot(step) = -a(96);
+    
+    a_plot(step+1) = -a(dof(topnode,2));
+    P_plot(step+1) = fp(dof(topnode,2));
 
     if ismember(step,plotSteps)
 
@@ -243,14 +250,14 @@ W_tot = KinE_tot + IntE_tot;
 
 %%
 
-%figure
-%plot([0; a_plot(:)*1e3],[0; P_plot(:)],'b-','LineWidth',1.5)
+figure
+plot(time,a_plot(:)*1e3,'b-','LineWidth',1.5)
 
-%xlabel('Displacement [mm]')
-%ylabel('Force [N]')
-%title('Force-displacement curve for dof 96')
+xlabel('Displacement [mm]')
+ylabel('Force [N]')
+title('Force-displacement curve for dof 96')
 
 %legend(sprintf('df:%g dt:%g',df,dt))
-%grid on
+grid on
 
 

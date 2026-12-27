@@ -31,9 +31,9 @@ nelm = size(edof,1);
 ndof = max(dof(:));
 
 p = 0;
-p_max = 50000;
-p_inc = 3000/4;
-nstep = round(p_max/p_inc);
+p_max = 30000;
+p_inc = 30000/100;
+%nstep = round(p_max/p_inc);
 E = 1e6;
 nu = 0.49;
 mpara = [E,nu];
@@ -42,11 +42,11 @@ gamma = 1/2;
 beta = 1/4;
 
 % Time parameters
-%dt = 5e-4; 
-dt = 1e-3;
+dt = 2e-3;
+t_tot = 3e-1;
+%dt = 1e-3;
 h = dt;
-%nstep = 200;
-nstep = 100;
+nstep = t_tot/h; %t_tot/h
 
 time = (0:nstep)*dt;
 

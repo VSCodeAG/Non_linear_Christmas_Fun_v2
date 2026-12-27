@@ -20,6 +20,7 @@ for elnr = 1:nelm
     end
 end
 
+a = zeros(ndof,1);
 ux_tip = zeros(nstep+1, 1);
 uy_tip = zeros(nstep+1, 1);
 p_hist = zeros(nstep+1, 1);
@@ -76,7 +77,7 @@ for step = 1:nstep
 
         K = Kint - Kp;
 
-        K = 1/2*(K+K'); 
+        %K = 1/2*(K+K'); 
                 
         r = fp(freeDofs)-f_int(freeDofs);
         
@@ -86,9 +87,9 @@ for step = 1:nstep
 
         delta_a = zeros(ndof,1); %nollställ så inte våra förbestämmda displacements adderas dubbelt
 
-        tic
+        
         delta_a(freeDofs) = K(freeDofs, freeDofs)\r;
-        toc
+       
         
         coord = coord + [delta_a(1:2:end) delta_a(2:2:end)];
 
@@ -119,7 +120,7 @@ for step = 1:nstep
     counts(step) = count;
     step
 end
-
+%%
 
 figure
 patch(ex0'*1000,ey0'*1000,'k','EdgeColor', 'r')
@@ -132,11 +133,11 @@ figure
 patch(ex'*1000,ey'*1000,'k','EdgeColor', 'r')
 xlabel('x [mm]')
 ylabel('y [mm]')
-title('Deformed Configuration at p_max = 50kPa, \nu = 0.3')
+title('Deformed Configuration at p_max = 30kPa, \nu = 0.49')
 axis equal
 
 figure
 plot(p_hist/1000,-uy_tip*1000)
-xlabel('Pressure $p$ [kPa]')
+xlabel('Pressure p [kPa]')
 ylabel('Displacement of tip node [mm]')
-title('Displacement of tip node vs pressure, \nu=0.3')
+title('Displacement of tip node vs pressure, \nu=0.49')
