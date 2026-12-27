@@ -53,7 +53,7 @@ for elnr = 1:nelm
     M(indx,indx) = M(indx,indx) + Me;
 end
 
-predictor = 2; %Constant  %2 = Newmark, 3 = Central difference
+predictor = 3; %Constant  %2 = Newmark, 3 = Central difference
 
 for step = 1:nstep
     a_old = a;
